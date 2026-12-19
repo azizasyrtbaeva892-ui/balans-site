@@ -64,6 +64,15 @@ type Lead = {
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
+/** Приводит номер к международному виду. Местные номера КР (0555…, 555…) → +996555… */
+function normalizePhone(raw: string) {
+  const digits = raw.replace(/\D/g, "");
+  if (raw.trim().startsWith("+")) return `+${digits}`;
+  if (digits.length === 10 && digits.startsWith("0")) return `+996${digits.slice(1)}`;
+  if (digits.length === 9) return `+996${digits}`;
+  return `+${digits}`;
+}
+
 function validate(body: Record<string, unknown>): Lead | null {
   const form = body.form === "offer" ? "offer" : body.form === "consult" ? "consult" : null;
   const name = str(body.name, 100);
@@ -80,7 +89,7 @@ function validate(body: Record<string, unknown>): Lead | null {
   return {
     form,
     name,
-    phone: phone.startsWith("+") ? phone : `+${digits}`,
+    phone: normalizePhone(phone),
     message: str(body.message, 2000),
     page: str(body.page, 120).replace(/[^\w\-/#]/g, ""),
     fields,
@@ -109,13 +118,21 @@ async function sendWhatsAppCallMeBot(lead: Lead) {
   const apikey = process.env.WHATSAPP_CALLMEBOT_APIKEY;
   if (!phone || !apikey) return null;
   const url = new URL("https://api.callmebot.com/whatsapp.php");
-  url.searchParams.set("phone", phone.replace(/[^\d]/g, ""));
-  url.searchParams.set("text", plainText(lead));
-  url.searchParams.set("apikey", apikey);
+  // По документации CallMeBot номер передаётся с кодом страны и «+», например +996506290929
+  url.searchParams.set("phone", `+${phone.replace(/\D/g, "")}`);
+  // Текст передаётся в адресе запроса, поэтому ограничиваем длину (кириллица кодируется в 6 байт на символ)
+  const text = plainText(lead);
+  url.searchParams.set("text", text.length > 1000 ? `${text.slice(0, 997)}...` : text);
+  url.searchParams.set("apikey", apikey.trim());
   const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
   const body = await res.text();
   // CallMeBot отвечает 200 и при некоторых ошибках, поэтому проверяем текст ответа
-  return res.ok && !/error|invalid|not allowed/i.test(body);
+  const ok = res.ok && !/error|invalid|not allowed|not activated/i.test(body);
+  if (!ok) {
+    // В логи Vercel попадает только ответ сервиса (без ключа), чтобы было понятно, что не так
+    console.error(`[lead] CallMeBot: HTTP ${res.status}:`, body.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 300));
+  }
+  return ok;
 }
 
 /**
