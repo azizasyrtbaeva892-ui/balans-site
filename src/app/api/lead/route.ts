@@ -2,7 +2,8 @@
  * Приём заявок с сайта.
  *
  * Каналы доставки включаются переменными окружения (см. .env.example):
- *  - WhatsApp, быстрый вариант: CallMeBot (WHATSAPP_CALLMEBOT_PHONE + WHATSAPP_CALLMEBOT_APIKEY)
+ *  - WhatsApp через TextMeBot (TEXTMEBOT_APIKEY + TEXTMEBOT_RECIPIENT)
+ *  - WhatsApp, бесплатный вариант: CallMeBot (WHATSAPP_CALLMEBOT_PHONE + WHATSAPP_CALLMEBOT_APIKEY)
  *  - WhatsApp, официальный вариант: WhatsApp Cloud API от Meta
  *    (WHATSAPP_TOKEN + WHATSAPP_PHONE_NUMBER_ID + WHATSAPP_TO + WHATSAPP_TEMPLATE)
  *  - Telegram: TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID
@@ -112,27 +113,56 @@ function plainText(lead: Lead) {
     `\n\nНаписать клиенту: https://wa.me/${lead.phone.replace(/\D/g, "")}`;
 }
 
+/** Текст передаётся в адресе запроса, поэтому ограничиваем длину (кириллица кодируется в 6 байт на символ). */
+const urlText = (lead: Lead) => {
+  const text = plainText(lead);
+  return text.length > 1000 ? `${text.slice(0, 997)}...` : text;
+};
+const intlPhone = (raw: string) => `+${raw.replace(/\D/g, "")}`;
+
+/**
+ * Общая отправка для сервисов CallMeBot и TextMeBot: GET-запрос с параметрами в адресе.
+ * Оба сервиса отвечают 200 и при некоторых ошибках, поэтому проверяем и текст ответа.
+ */
+async function sendViaGet(service: string, endpoint: string, params: Record<string, string>) {
+  const url = new URL(endpoint);
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+  const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  const body = await res.text();
+  const ok = res.ok && !/error|invalid|not allowed|not activated|expired|disconnected/i.test(body);
+  if (!ok) {
+    // В логи Vercel попадает только ответ сервиса (без ключа), чтобы было понятно, что не так
+    console.error(`[lead] ${service}: HTTP ${res.status}:`, body.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 300));
+  }
+  return ok;
+}
+
+/**
+ * WhatsApp через TextMeBot (textmebot.com): сообщение уходит С вашего подключённого
+ * номера WhatsApp на номер TEXTMEBOT_RECIPIENT. Ключ приходит на e-mail при регистрации.
+ */
+async function sendWhatsAppTextMeBot(lead: Lead) {
+  const apikey = process.env.TEXTMEBOT_APIKEY?.trim();
+  const recipient = process.env.TEXTMEBOT_RECIPIENT;
+  if (!apikey || !recipient) return null;
+  return sendViaGet("TextMeBot", "https://api.textmebot.com/send.php", {
+    recipient: intlPhone(recipient),
+    apikey,
+    text: urlText(lead),
+  });
+}
+
 /** WhatsApp через CallMeBot: сообщения приходят на ваш номер от бота CallMeBot. */
 async function sendWhatsAppCallMeBot(lead: Lead) {
   const phone = process.env.WHATSAPP_CALLMEBOT_PHONE;
-  const apikey = process.env.WHATSAPP_CALLMEBOT_APIKEY;
+  const apikey = process.env.WHATSAPP_CALLMEBOT_APIKEY?.trim();
   if (!phone || !apikey) return null;
-  const url = new URL("https://api.callmebot.com/whatsapp.php");
   // По документации CallMeBot номер передаётся с кодом страны и «+», например +996506290929
-  url.searchParams.set("phone", `+${phone.replace(/\D/g, "")}`);
-  // Текст передаётся в адресе запроса, поэтому ограничиваем длину (кириллица кодируется в 6 байт на символ)
-  const text = plainText(lead);
-  url.searchParams.set("text", text.length > 1000 ? `${text.slice(0, 997)}...` : text);
-  url.searchParams.set("apikey", apikey.trim());
-  const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
-  const body = await res.text();
-  // CallMeBot отвечает 200 и при некоторых ошибках, поэтому проверяем текст ответа
-  const ok = res.ok && !/error|invalid|not allowed|not activated/i.test(body);
-  if (!ok) {
-    // В логи Vercel попадает только ответ сервиса (без ключа), чтобы было понятно, что не так
-    console.error(`[lead] CallMeBot: HTTP ${res.status}:`, body.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 300));
-  }
-  return ok;
+  return sendViaGet("CallMeBot", "https://api.callmebot.com/whatsapp.php", {
+    phone: intlPhone(phone),
+    text: urlText(lead),
+    apikey,
+  });
 }
 
 /**
@@ -242,6 +272,7 @@ export async function POST(request: Request) {
   if (!lead) return json({ ok: false, error: "invalid" }, 422);
 
   const results = await Promise.allSettled([
+    sendWhatsAppTextMeBot(lead),
     sendWhatsAppCallMeBot(lead),
     sendWhatsAppCloud(lead),
     sendTelegram(lead),
@@ -255,7 +286,7 @@ export async function POST(request: Request) {
       console.info("[lead] Каналы доставки не настроены, заявка (только в разработке):", render(lead));
       return json({ ok: true, delivered: "console" });
     }
-    console.error("[lead] Не настроен ни один канал доставки заявок (WHATSAPP_*, TELEGRAM_* или RESEND_*)");
+    console.error("[lead] Не настроен ни один канал доставки заявок (TEXTMEBOT_*, WHATSAPP_*, TELEGRAM_* или RESEND_*)");
     return json({ ok: false, error: "not_configured" }, 503);
   }
   if (!configured.some(Boolean)) {
