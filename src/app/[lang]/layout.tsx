@@ -4,6 +4,7 @@ import { availableLocales } from "@/content";
 import { hreflang, isLocale } from "@/lib/routes";
 import { site } from "@/config/site";
 import { Analytics } from "@/components/Analytics";
+import { ScrollManager } from "@/components/ScrollManager";
 import "../globals.css";
 
 // cyrillic-ext нужен для кыргызских букв ң, ө, ү
@@ -31,6 +32,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html lang={htmlLang} className={`${inter.variable} ${interTight.variable}`}>
       <body className="min-h-dvh">
         {children}
+        <ScrollManager />
         <Analytics />
       </body>
     </html>

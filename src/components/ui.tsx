@@ -101,10 +101,6 @@ export function PageHero({
 }) {
   return (
     <section className="relative overflow-hidden border-b border-line bg-paper">
-      <SplitCircle
-        variant="line"
-        className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] text-navy/15 sm:-right-10 lg:right-[6%] lg:top-1/2 lg:h-[520px] lg:w-[520px] lg:-translate-y-1/2"
-      />
       <div className="container-x relative pb-14 pt-8 sm:pb-20 sm:pt-10 lg:pb-24">
         <Breadcrumbs items={crumbs} />
         <div className="mt-10 max-w-3xl sm:mt-14">

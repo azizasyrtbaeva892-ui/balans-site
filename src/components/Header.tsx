@@ -8,6 +8,7 @@ import { site } from "@/config/site";
 import { href, type Locale, type PageKey } from "@/lib/routes";
 import type { Dict } from "@/content";
 import { Logo } from "./ui";
+import { saveLangScroll } from "./ScrollManager";
 
 type Props = { locale: Locale; page: PageKey; t: Dict["common"] };
 
@@ -35,11 +36,13 @@ export function Header({ locale, page, t }: Props) {
   const servicesActive = page === "outsourcing" || page === "services" || page === "solutions";
 
   const LangSwitch = ({ className = "" }: { className?: string }) => (
-    <div className={`flex items-center rounded-full border border-line p-0.5 text-[0.8125rem] font-semibold ${className}`}>
+    <div className={`flex shrink-0 items-center rounded-full border border-line p-0.5 text-[0.8125rem] font-semibold ${className}`}>
       {(["ru", "ky"] as const).map((l) => (
         <Link
           key={l}
           href={href(l, page)}
+          scroll={false}
+          onClick={() => l !== locale && saveLangScroll(href(l, page))}
           hrefLang={l === "ru" ? "ru-KG" : "ky-KG"}
           aria-current={l === locale ? "true" : undefined}
           className={`rounded-full px-2.5 py-1 transition-colors ${
@@ -62,14 +65,14 @@ export function Header({ locale, page, t }: Props) {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-navy focus:px-4 focus:py-2 focus:text-white">
         {t.skipToContent}
       </a>
-      <div className="container-x flex h-[68px] items-center gap-6 lg:h-[76px]">
+      <div className="container-x flex h-[68px] items-center gap-4 lg:h-[76px] xl:gap-5">
         <Logo href={href(locale, "home")} alt={t.logoAlt} />
 
-        <nav aria-label="Main" className="ml-6 hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="ml-2 hidden items-center gap-0.5 whitespace-nowrap lg:flex xl:ml-4">
           <div className="group relative">
             <Link
               href={href(locale, "services")}
-              className={`flex items-center gap-1 rounded-full px-4 py-2 text-[0.95rem] font-medium transition-colors hover:text-red ${servicesActive ? "text-red" : "text-navy"}`}
+              className={`flex items-center gap-1 rounded-full px-3 py-2 text-[0.95rem] font-medium transition-colors hover:text-red ${servicesActive ? "text-red" : "text-navy"}`}
             >
               {t.nav.services}
               <ChevronDown className="h-4 w-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" aria-hidden="true" />
@@ -89,22 +92,22 @@ export function Header({ locale, page, t }: Props) {
           </div>
           <Link
             href={href(locale, "about")}
-            className={`rounded-full px-4 py-2 text-[0.95rem] font-medium transition-colors hover:text-red ${page === "about" ? "text-red" : "text-navy"}`}
+            className={`rounded-full px-3 py-2 text-[0.95rem] font-medium transition-colors hover:text-red ${page === "about" ? "text-red" : "text-navy"}`}
           >
             {t.nav.about}
           </Link>
-          <Link href={href(locale, "about", "kontakty")} className="rounded-full px-4 py-2 text-[0.95rem] font-medium text-navy transition-colors hover:text-red">
+          <Link href={href(locale, "about", "kontakty")} className="rounded-full px-3 py-2 text-[0.95rem] font-medium text-navy transition-colors hover:text-red">
             {t.nav.contacts}
           </Link>
         </nav>
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex shrink-0 items-center gap-3">
           <LangSwitch className="hidden sm:flex" />
-          <a href={`tel:${site.phoneRaw}`} data-track="click_phone" className="hidden items-center gap-2 font-semibold text-navy hover:text-red xl:flex">
+          <a href={`tel:${site.phoneRaw}`} data-track="click_phone" className="hidden shrink-0 items-center gap-2 whitespace-nowrap font-semibold text-navy hover:text-red xl:flex">
             <Phone className="h-4 w-4 text-red" aria-hidden="true" />
             {site.phone}
           </a>
-          <Link href="#zayavka" data-track="cta_click" className="btn-primary hidden !min-h-11 !px-5 text-[0.9rem] md:inline-flex">
+          <Link href="#zayavka" data-track="cta_click" className="btn-primary hidden shrink-0 whitespace-nowrap !min-h-11 !px-5 text-[0.9rem] md:inline-flex">
             {t.cta.consult}
           </Link>
           <button
@@ -151,7 +154,7 @@ export function Header({ locale, page, t }: Props) {
           </ul>
           <div className="mt-6 flex items-center justify-between">
             <LangSwitch />
-            <a href={`tel:${site.phoneRaw}`} data-track="click_phone" className="font-semibold text-navy">
+            <a href={`tel:${site.phoneRaw}`} data-track="click_phone" className="whitespace-nowrap font-semibold text-navy">
               {site.phone}
             </a>
           </div>
