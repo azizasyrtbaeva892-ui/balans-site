@@ -11,6 +11,7 @@ export function Footer({ locale, t }: { locale: Locale; t: Dict["common"] }) {
     { label: t.nav.outsourcing, to: href(locale, "outsourcing") },
     { label: t.nav.services, to: href(locale, "services") },
     { label: t.nav.solutions, to: href(locale, "solutions") },
+    { label: t.nav.fintech, to: href(locale, "fintech") },
     { label: t.nav.about, to: href(locale, "about") },
   ];
   return (

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Clock, Mail, MapPin, Navigation, Phone } from "lucide-react";
+import { Clock, FileSignature, Globe, Mail, MapPin, Navigation, Phone } from "lucide-react";
 import { mapsLink, site, waLink } from "@/config/site";
 import { href, type Locale } from "@/lib/routes";
 import type { Dict } from "@/content";
@@ -35,10 +35,6 @@ export function AboutPage({ locale, d }: { locale: Locale; d: Dict }) {
           <div>
             <SectionHead title={c.history.h2} />
             <p className="mt-6 text-lg">{c.history.p}</p>
-            <div className="mt-10 flex items-end gap-5 border-t border-line pt-8">
-              <span className="num text-7xl leading-none sm:text-8xl">16</span>
-              <span className="pb-2 font-display text-lg font-semibold text-navy">{t.photoCaption.exp.replace(/^16\s*/, "")}</span>
-            </div>
           </div>
           <div className="rounded-[1.5rem] bg-paper p-8 sm:p-10">
             <h2 className="h2 !text-[1.75rem] sm:!text-[2rem]">{c.mission.h2}</h2>
@@ -52,6 +48,24 @@ export function AboutPage({ locale, d }: { locale: Locale; d: Dict }) {
                   {a}
                 </li>
               ))}
+            </ul>
+          </div>
+          <div className="lg:col-span-2">
+            <h3 className="text-2xl font-semibold sm:text-3xl">{c.whyUs.h3}</h3>
+            <ul className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {c.whyUs.items.map((w) => {
+                const Icon = "icon" in w ? (w.icon === "remote" ? Globe : FileSignature) : null;
+                return (
+                  <li key={w.t} className="reveal border-t-2 border-navy pt-6">
+                    {Icon ? (
+                      <Icon className="h-12 w-12 text-red sm:h-14 sm:w-14" strokeWidth={1.5} aria-hidden="true" />
+                    ) : (
+                      <span className="num text-5xl leading-none sm:text-6xl">{"n" in w ? w.n : null}</span>
+                    )}
+                    <p className="mt-4 font-display text-lg font-semibold leading-snug text-navy">{w.t}</p>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </div>

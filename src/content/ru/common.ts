@@ -9,6 +9,8 @@ export const common = {
     allServicesNote: "Разовые задачи, под ключ, главбух",
     solutions: "Решения для бизнеса",
     solutionsNote: "ИП, ОсОО, IT, торговля, ВЭД и другие",
+    fintech: "Финтех",
+    fintechNote: "Лицензии, учёт и отчётность для ПУВА и платёжных организаций",
     about: "О компании",
     contacts: "Контакты",
     menu: "Меню",

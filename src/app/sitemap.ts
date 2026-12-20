@@ -7,6 +7,7 @@ const priority: Record<(typeof pageKeys)[number], number> = {
   outsourcing: 0.9,
   services: 0.9,
   solutions: 0.8,
+  fintech: 0.8,
   about: 0.7,
   privacy: 0.2,
 };

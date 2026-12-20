@@ -28,6 +28,10 @@ export function SolutionsPage({ locale, d }: { locale: Locale; d: Dict }) {
               {it.chip}
             </a>
           ))}
+          <Link href={href(locale, "fintech")} className="inline-flex items-center gap-1.5 rounded-full border border-navy/15 bg-white px-4 py-2 text-sm font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white">
+            {t.nav.fintech}
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </div>
       </PageHero>
 

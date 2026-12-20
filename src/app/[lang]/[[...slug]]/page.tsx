@@ -7,6 +7,7 @@ import { HomePage } from "@/components/pages/HomePage";
 import { OutsourcingPage } from "@/components/pages/OutsourcingPage";
 import { ServicesPage } from "@/components/pages/ServicesPage";
 import { SolutionsPage } from "@/components/pages/SolutionsPage";
+import { FintechPage } from "@/components/pages/FintechPage";
 import { AboutPage } from "@/components/pages/AboutPage";
 import { PrivacyPage } from "@/components/pages/PrivacyPage";
 import { buildJsonLd } from "@/lib/jsonld";
@@ -70,6 +71,7 @@ export default async function Page({ params }: PageProps<"/[lang]/[[...slug]]">)
       {page === "outsourcing" && <OutsourcingPage {...props} />}
       {page === "services" && <ServicesPage {...props} />}
       {page === "solutions" && <SolutionsPage {...props} />}
+      {page === "fintech" && <FintechPage {...props} />}
       {page === "about" && <AboutPage {...props} />}
       {page === "privacy" && <PrivacyPage {...props} />}
     </Shell>

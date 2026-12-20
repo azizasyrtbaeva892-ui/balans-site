@@ -26,6 +26,11 @@ export function ServicesPage({ locale, d }: { locale: Locale; d: Dict }) {
               {b.short}
             </a>
           ))}
+          <Link href={href(locale, "fintech")} className="inline-flex shrink-0 items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white">
+            <span className="text-red">{String(c.blocks.length + 1).padStart(2, "0")}</span>
+            {t.nav.fintech}
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </div>
       </nav>
 

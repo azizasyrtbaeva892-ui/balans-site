@@ -2,7 +2,7 @@ export const locales = ["ru", "ky"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "ru";
 
-export const pageKeys = ["home", "outsourcing", "services", "solutions", "about", "privacy"] as const;
+export const pageKeys = ["home", "outsourcing", "services", "solutions", "fintech", "about", "privacy"] as const;
 export type PageKey = (typeof pageKeys)[number];
 
 /** Слаги страниц по языкам. Пустая строка = главная. */
@@ -11,6 +11,7 @@ export const slugs: Record<PageKey, Record<Locale, string>> = {
   outsourcing: { ru: "buhgalterskiy-autsorsing", ky: "buhgalterdik-autsorsing" },
   services: { ru: "uslugi", ky: "kyzmattar" },
   solutions: { ru: "resheniya-dlya-biznesa", ky: "biznes-uchun-chechimder" },
+  fintech: { ru: "fintekh", ky: "fintekh" },
   about: { ru: "o-kompanii", ky: "kompaniya-zhonundo" },
   privacy: { ru: "politika-konfidencialnosti", ky: "kupuyaluuluk-sayasaty" },
 };

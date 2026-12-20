@@ -32,8 +32,9 @@ export function Header({ locale, page, t }: Props) {
     { label: t.nav.outsourcing, note: t.nav.outsourcingNote, to: href(locale, "outsourcing") },
     { label: t.nav.allServices, note: t.nav.allServicesNote, to: href(locale, "services") },
     { label: t.nav.solutions, note: t.nav.solutionsNote, to: href(locale, "solutions") },
+    { label: t.nav.fintech, note: t.nav.fintechNote, to: href(locale, "fintech") },
   ];
-  const servicesActive = page === "outsourcing" || page === "services" || page === "solutions";
+  const servicesActive = page === "outsourcing" || page === "services" || page === "solutions" || page === "fintech";
 
   const LangSwitch = ({ className = "" }: { className?: string }) => (
     <div className={`flex shrink-0 items-center rounded-full border border-line p-0.5 text-[0.8125rem] font-semibold ${className}`}>

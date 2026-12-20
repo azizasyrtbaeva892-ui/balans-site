@@ -112,6 +112,7 @@ export function buildJsonLd(locale: Locale, page: PageKey, d: Dict) {
   if (page === "outsourcing") {
     graph.push(service(d.outsourcing.hero.h1, d.outsourcing.meta.description, url), faq(d.outsourcing.faq.items));
   }
+  if (page === "fintech") graph.push(service(d.fintech.hero.h1, d.fintech.meta.description, url));
   if (page === "services") {
     for (const b of d.services.blocks) graph.push(service(b.h2, b.solution, `${url}#${b.id}`));
   }

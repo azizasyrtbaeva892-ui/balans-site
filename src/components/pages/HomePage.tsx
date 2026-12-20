@@ -133,13 +133,13 @@ export function HomePage({ locale, d }: { locale: Locale; d: Dict }) {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          <div className="mt-12 grid gap-5 lg:grid-cols-3">
+          <div className="mt-12 grid gap-5 md:grid-cols-2">
             {c.services.items.map((s, i) => {
               const featured = i === 1;
               return (
                 <Link
                   key={s.t}
-                  href={href(locale, "services", s.hash)}
+                  href={"page" in s && s.page === "fintech" ? href(locale, "fintech") : href(locale, "services", "hash" in s ? s.hash : undefined)}
                   className={`reveal group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] p-8 transition-shadow hover:shadow-[var(--shadow-lift)] ${
                     featured ? "bg-navy text-white" : "card"
                   }`}
@@ -195,7 +195,7 @@ export function HomePage({ locale, d }: { locale: Locale; d: Dict }) {
             {c.audience.items.map((a) => (
               <li key={a.t}>
                 <Link
-                  href={href(locale, "solutions", a.hash)}
+                  href={"page" in a && a.page === "fintech" ? href(locale, "fintech") : href(locale, "solutions", "hash" in a ? a.hash : undefined)}
                   className="inline-flex min-h-12 items-center gap-2 rounded-full border border-navy/15 bg-white px-5 font-medium text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-red" aria-hidden="true" />

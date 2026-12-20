@@ -11,6 +11,8 @@ export const common: Common = {
     allServicesNote: "Бир жолку, толук тейлөө, башкы бухгалтер",
     solutions: "Бизнес үчүн чечимдер",
     solutionsNote: "ЖИ, ЖЧК, IT, соода, ТЭИ жана башкалар",
+    fintech: "Финтех",
+    fintechNote: "ВАКК жана төлөм уюмдары үчүн лицензиялар, эсеп жана отчеттуулук",
     about: "Компания жөнүндө",
     contacts: "Байланыштар",
     menu: "Меню",
