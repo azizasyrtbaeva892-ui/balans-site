@@ -96,3 +96,35 @@
 details > summary { list-style: none; cursor: pointer; }
 details > summary::-webkit-details-marker { display: none; }
 details[open] .faq-icon { transform: rotate(45deg); }
+
+/* FAQ на главной */
+.faq-item .faq-icon {
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+.faq-item:hover .faq-icon { transform: rotate(90deg); border-color: var(--color-red); }
+.faq-item[open] .faq-icon {
+  transform: rotate(225deg);
+  background-color: var(--color-red);
+  border-color: var(--color-red);
+  color: #fff;
+}
+.faq-bar { transform: scaleY(0); transform-origin: top; transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.faq-item[open] .faq-bar { transform: scaleY(1); }
+.faq-item summary:focus-visible { outline: 2px solid var(--color-navy); outline-offset: -2px; border-radius: var(--radius-card); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Плавное раскрытие ответа (Chrome/Edge/Safari новых версий; в остальных просто открывается) */
+  .faq-item { interpolate-size: allow-keywords; }
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition: block-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), content-visibility 0.45s allow-discrete;
+  }
+  .faq-item[open]::details-content { block-size: auto; }
+  .faq-item .faq-answer { opacity: 0; transform: translateY(-6px); transition: opacity 0.4s 0.1s, transform 0.4s 0.1s; }
+  .faq-item[open] .faq-answer { opacity: 1; transform: none; }
+
+  .faq-orbit { animation: faq-spin 40s linear infinite; }
+  .faq-orbit-rev { animation: faq-spin 28s linear infinite reverse; }
+  @keyframes faq-spin { to { transform: rotate(360deg); } }
+}

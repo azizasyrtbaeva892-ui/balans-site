@@ -15,7 +15,7 @@ import {
 import { site, waLink } from "@/config/site";
 import { href, type Locale } from "@/lib/routes";
 import type { Dict } from "@/content";
-import { Check, Faq, SectionHead, SplitCircle, WhatsAppIcon } from "../ui";
+import { Check, FaqHome, SectionHead, SplitCircle, WhatsAppIcon } from "../ui";
 import { LeadSection } from "../LeadSection";
 
 const monthlyIcons = [FileText, BookOpenCheck, Calculator, FileCheck2, Users, CalendarClock, Landmark, MessagesSquare];
@@ -277,7 +277,7 @@ export function HomePage({ locale, d }: { locale: Locale; d: Dict }) {
       {/* FAQ */}
       <section className="section bg-paper">
         <div className="container-x">
-          <Faq title={c.faq.h2} items={c.faq.items} />
+          <FaqHome title={c.faq.h2} items={c.faq.items} />
         </div>
       </section>
 

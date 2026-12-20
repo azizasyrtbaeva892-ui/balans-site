@@ -137,6 +137,42 @@ export function Faq({ title, items }: { title: string; items: { q: string; a: st
   );
 }
 
+export function FaqHome({ title, items }: { title: string; items: { q: string; a: string }[] }) {
+  return (
+    <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <div className="lg:sticky lg:top-28 lg:self-start">
+        <SectionHead title={title} />
+        {/* Медленно вращающийся фирменный круг — только украшение */}
+        <div className="relative mt-12 hidden aspect-square w-56 lg:block" aria-hidden="true">
+          <SplitCircle variant="line" className="faq-orbit absolute inset-0 h-full w-full text-navy" />
+          <SplitCircle className="faq-orbit-rev absolute inset-[22%] h-[56%] w-[56%] opacity-90" />
+          <span className="absolute inset-0 m-auto h-3 w-3 rounded-full bg-white shadow-card" />
+        </div>
+      </div>
+      <div className="flex flex-col gap-3">
+        {items.map((f, i) => (
+          <details
+            key={f.q}
+            className="faq-item reveal group relative overflow-hidden rounded-card border border-line bg-white shadow-card transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-lift open:border-navy/30 open:shadow-lift"
+          >
+            <span className="faq-bar absolute inset-y-0 left-0 w-1 bg-red" aria-hidden="true" />
+            <summary className="flex items-center gap-4 px-5 py-5 text-left sm:gap-6 sm:px-7">
+              <span className="num w-7 shrink-0 text-sm">{String(i + 1).padStart(2, "0")}</span>
+              <span className="flex-1 font-display text-lg font-semibold text-navy">{f.q}</span>
+              <span className="faq-icon grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line text-red">
+                <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true">
+                  <path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+              </span>
+            </summary>
+            <p className="faq-answer pb-6 pl-[4.25rem] pr-6 text-graphite sm:pl-[5.25rem] sm:pr-20">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Check({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 20 20" className={`h-5 w-5 shrink-0 ${className}`} aria-hidden="true">
