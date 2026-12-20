@@ -6,7 +6,7 @@
 export const site = {
   brand: "BALANS",
   /** TODO: настоящий домен, без слэша в конце */
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://balans.kg").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://balans312.kg").replace(/\/$/, ""),
   phone: "+996 506 290 929",
   phoneRaw: "+996506290929",
   whatsapp: "996506290929",
